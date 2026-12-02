@@ -62,8 +62,9 @@ renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 const scene=new THREE.Scene();
 const camera=new THREE.PerspectiveCamera(40,1,0.1,200);
 const controls=new THREE.OrbitControls(camera,cv);controls.enableDamping=true;controls.target.set(0,2.2,0);
-scene.add(new THREE.HemisphereLight(0xffffff,0x8a7a60,0.75));
-const sun=new THREE.DirectionalLight(0xffffff,0.75);sun.position.set(-8,14,10);scene.add(sun);
+scene.add(new THREE.HemisphereLight(0xffffff,0x8a7a60,0.5));
+const sun=new THREE.DirectionalLight(0xffffff,0.6);sun.position.set(-8,14,10);scene.add(sun);
+const sun2=new THREE.DirectionalLight(0xffffff,0.25);sun2.position.set(10,6,-8);scene.add(sun2);
 const groups={};
 function dec(b64){const s=atob(b64);const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);const a=new Int16Array(u.buffer);const f=new Float32Array(a.length);for(let i=0;i<a.length;i++)f[i]=a[i]/1000;return f}
 for(const [k,list] of Object.entries(DATA.layers)){
@@ -80,8 +81,8 @@ ordem.forEach(k=>{if(!groups[k])return;vis[k]=true;const c=DATA.layers[k][0].c;
 const sl=document.getElementById('fase'),fl=document.getElementById('fl');
 function apply(){const n=+sl.value;fl.textContent='Fase '+n;for(const k in groups){groups[k].visible=vis[k]&&(k==='terreno'||+k<=n)}}
 sl.addEventListener('input',apply);
-const V={iso:[-9,7,10],sul:[0,3,14],leste:[14,3,0],norte:[0,3,-14],planta:[0.01,18,0.01]};
-function view(v){const p=V[v];camera.position.set(p[0],p[1],p[2]);controls.target.set(0,v==='planta'?0:2.2,0);controls.update()}
+const V={iso:[-13,9,14],sul:[0,3,17],leste:[17,3,0],norte:[0,3,-17],planta:[0.01,22,0.01]};
+let cur='iso';function view(v){cur=v;const k=Math.max(1,1.4/camera.aspect);const p=V[v];camera.position.set(p[0]*k,p[1]*k,p[2]*k);controls.target.set(0,v==='planta'?0:2.2,0);controls.update()}
 document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>view(b.dataset.v));view('iso');
 const tip=document.getElementById('tip');const ray=new THREE.Raycaster();let down=null;
 cv.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
@@ -93,7 +94,7 @@ const pn=document.getElementById('panel'),tg=document.getElementById('tg');
 if(matchMedia('(max-width:640px)').matches){pn.classList.add('closed')}
 tg.onclick=()=>{pn.classList.toggle('closed');tg.textContent=pn.classList.contains('closed')?'mostrar':'ocultar'};
 function size(){const r=cv.parentElement.getBoundingClientRect();renderer.setSize(r.width,r.height,false);camera.aspect=r.width/r.height;camera.updateProjectionMatrix()}
-addEventListener('resize',size);size();
+addEventListener('resize',size);size();view('iso');
 (function loop(){controls.update();renderer.render(scene,camera);requestAnimationFrame(loop)})();
 </script>
 </body>
